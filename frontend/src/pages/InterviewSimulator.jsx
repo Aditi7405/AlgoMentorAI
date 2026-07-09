@@ -3,6 +3,7 @@ import {
   startInterview,
   getNextQuestion,
   evaluateAnswer,
+  analyzeAnswerNLP,
 } from "../api/interview_api";
 
 const ROLES = [
@@ -97,10 +98,19 @@ export default function InterviewSimulator({ onBackToDashboard }) {
     setLoading(true);
     try {
       const result = await evaluateAnswer(currentQuestion, answer);
-      setFeedback(result);
+
+      let nlpAnalysis = null;
+      try {
+        nlpAnalysis = await analyzeAnswerNLP(answer);
+      } catch (nlpErr) {
+        console.error("NLP analysis failed:", nlpErr);
+      }
+
+      const combinedResult = { ...result, nlpAnalysis };
+      setFeedback(combinedResult);
       setHistory((prev) => [
         ...prev,
-        { question: currentQuestion, answer, ...result },
+        { question: currentQuestion, answer, ...combinedResult },
       ]);
     } catch (err) {
       setError("Couldn't evaluate the answer right now. Please try again.");
@@ -109,7 +119,6 @@ export default function InterviewSimulator({ onBackToDashboard }) {
       setLoading(false);
     }
   };
-
   const handleNextQuestion = async () => {
     setError("");
     setLoading(true);
@@ -221,9 +230,20 @@ export default function InterviewSimulator({ onBackToDashboard }) {
                 Score: <span className="font-medium">{h.score} / 10</span>
               </p>
               <p className="text-sm text-gray-700 mb-1">{h.feedback}</p>
-              <p className="text-sm text-gray-500 italic">
+              <p className="text-sm text-gray-500 italic mb-2">
                 Ideal answer: {h.ideal_answer_summary}
               </p>
+
+              {h.nlpAnalysis && !h.nlpAnalysis.error && (
+                <div className="bg-pink-50 rounded-lg p-3 mt-2">
+                  <p className="text-xs font-semibold mb-1">🎯 Speech Analysis</p>
+                  <p className="text-xs text-gray-700">
+                    Confidence: {h.nlpAnalysis.confidence_score}% ·
+                    Filler Words: {h.nlpAnalysis.filler_word_count} ·
+                    Total Words: {h.nlpAnalysis.total_words}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -303,8 +323,7 @@ export default function InterviewSimulator({ onBackToDashboard }) {
           {error && <p className="text-red-600 text-sm">{error}</p>}
         </div>
       )}
-
-      {feedback && (
+{feedback && (
         <div className="flex flex-col gap-3">
           <div className="border rounded-xl p-4 shadow-sm bg-indigo-50">
             <p className="font-semibold mb-1">
@@ -315,6 +334,33 @@ export default function InterviewSimulator({ onBackToDashboard }) {
               Ideal answer: {feedback.ideal_answer_summary}
             </p>
           </div>
+
+          {feedback.nlpAnalysis && !feedback.nlpAnalysis.error && (
+            <div className="border rounded-xl p-4 shadow-sm bg-pink-50">
+              <p className="font-semibold mb-2">🎯 AI Speech Analysis</p>
+              <p className="text-sm text-gray-700">
+                Confidence Score:{" "}
+                <span className="font-medium">
+                  {feedback.nlpAnalysis.confidence_score}%
+                </span>
+              </p>
+              <p className="text-sm text-gray-700">
+                Filler Words Used:{" "}
+                <span className="font-medium">
+                  {feedback.nlpAnalysis.filler_word_count}
+                </span>
+              </p>
+              <p className="text-sm text-gray-700">
+                Total Words:{" "}
+                <span className="font-medium">
+                  {feedback.nlpAnalysis.total_words}
+                </span>
+              </p>
+              <p className="text-sm text-gray-600 italic mt-1">
+                {feedback.nlpAnalysis.length_feedback}
+              </p>
+            </div>
+          )}
 
           <div className="flex gap-2">
             <button
@@ -331,7 +377,6 @@ export default function InterviewSimulator({ onBackToDashboard }) {
               Finish Interview
             </button>
           </div>
-
           {error && <p className="text-red-600 text-sm">{error}</p>}
         </div>
       )}

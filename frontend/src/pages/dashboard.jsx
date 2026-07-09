@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { logoutUser } from "../api/auth";
 import { getProgressSummary } from "../api/progress";
-
+import ProgressDashboard from "./ProgressDashboard";
+import ComplexityAnalyzer from "./ComplexityAnalyzer";
 function WeakTopicPredictor() {
   const [topic, setTopic] = useState("arrays");
   const [score, setScore] = useState(0);
@@ -82,11 +83,11 @@ export default function Dashboard({
   user,
   onLogout,
   onGoToTopics,
-  onGoToSortVisualizer,
-  onGoToBSTVisualizer,
+  onGoToVisualizer,
   onGoToDoubtSolver,
   onGoToQuestionGenerator,
-  onGoToInterviewSimulator
+  onGoToInterviewSimulator,
+  onGoToComplexityAnalyzer
 }) {
   const [progress, setProgress] = useState(null);
   const [loadingProgress, setLoadingProgress] = useState(true);
@@ -126,16 +127,10 @@ export default function Dashboard({
               Explore DSA Concepts →
             </button>
             <button
-              onClick={onGoToSortVisualizer}
+              onClick={onGoToVisualizer}
               className="bg-slate-700 hover:bg-slate-800 text-white font-medium rounded-lg px-5 py-2.5 transition"
             >
-              Bubble Sort Visualizer →
-            </button>
-            <button
-              onClick={onGoToBSTVisualizer}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg px-5 py-2.5 transition"
-            >
-              BST Visualizer →
+              Algorithm Visualizer →
             </button>
             <button
               onClick={onGoToDoubtSolver}
@@ -146,8 +141,14 @@ export default function Dashboard({
               AI Question Generator →
             </button>
             <button onClick={onGoToInterviewSimulator}
-            className="bg-pink-600 text-white rounded-lg py-3 px-4 font-semibold">
+              className="bg-pink-600 text-white rounded-lg py-3 px-4 font-semibold">
               Interview Simulator →
+            </button>
+            <button
+              onClick={onGoToComplexityAnalyzer}
+              className="bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg px-5 py-2.5 transition"
+            >
+              Code Complexity Analyzer →
             </button>
           </div>
         </div>
@@ -207,6 +208,10 @@ export default function Dashboard({
                   No quizzes attempted yet. Try a topic quiz to see your progress here.
                 </p>
               )}
+
+              <div className="mt-6">
+                <ProgressDashboard progress={progress} />
+              </div>
             </>
           )}
         </div>

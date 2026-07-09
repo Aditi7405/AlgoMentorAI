@@ -6,11 +6,14 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.sql import func
 import hashlib
-
+from adaptive_difficulty import get_adaptive_difficulty
+from typing import Optional, List
+from answer_analyzer import analyze_answer
+from complexity_ml import predict_complexity_ml
 from dsa_content import get_all_topics_summary, get_topic_detail, get_topic_quiz, TOPICS
 from DoubtSolver import get_doubt_answer
 
-
+from complexity_analyzer import analyze_complexity
 from question_generator import generate_questions
 from pydantic import BaseModel
 from interview_simulator import generate_interview_question, evaluate_answer
@@ -199,14 +202,30 @@ def get_progress_summary(user_id: int):
 
     weak_topics = [t["title"] for t in completed_topics if t["percentage"] < 50]
 
+    # NAYA: har attempt ka poora history (chart ke liye)
+    history = sorted(
+        [
+            {
+                "topic_id": r.topic_id,
+                "title": TOPICS.get(r.topic_id, {}).get("title", r.topic_id),
+                "score": r.score,
+                "total_questions": r.total_questions,
+                "percentage": round((r.score / r.total_questions) * 100) if r.total_questions else 0,
+                "completed_at": r.completed_at.strftime("%d %b, %H:%M") if r.completed_at else "",
+            }
+            for r in records
+        ],
+        key=lambda x: x["completed_at"]
+    )
+
     return {
         "total_topics": total_topics,
         "topics_completed": topics_completed_count,
         "average_score": average_score,
         "completed_topics": completed_topics,
         "weak_topics": weak_topics,
+        "history": history,
     }
-
 
 # ---------- ROUTES: AI DOUBT SOLVER ----------
 
@@ -225,12 +244,15 @@ def ask_doubt(data: DoubtRequest):
 
 class QuestionRequest(BaseModel):
     topic: str
+    user_id: Optional[int] = None
 
 @app.post("/api/generate-questions")
 def generate_questions_endpoint(request: QuestionRequest):
     try:
-        questions = generate_questions(request.topic)
-        return {"questions": questions}
+        topic_id_normalized = request.topic.lower().strip().replace(" ", "_")
+        difficulty = get_adaptive_difficulty(request.user_id, topic_id_normalized)
+        questions = generate_questions(request.topic, difficulty)
+        return {"questions": questions, "difficulty": difficulty}
     except Exception as e:
         return {"error": str(e)}
 
@@ -291,3 +313,22 @@ def train():
 @app.get("/ml/predict")
 def predict(topic_id: str, score: float, total_questions: float):
     return predict_weak_topic(topic_id, score, total_questions)
+
+
+class AnswerRequest(BaseModel):
+    answer: str
+    expected_keywords: Optional[List[str]] = None
+
+@app.post("/ml/analyze-answer")
+def analyze(request: AnswerRequest):
+    return analyze_answer(request.answer, request.expected_keywords)
+
+class CodeRequest(BaseModel):
+    code: str
+@app.post("/ml/analyze-complexity-ml")
+def analyze_code_ml(request: CodeRequest):
+    return predict_complexity_ml(request.code)
+
+@app.post("/ml/analyze-complexity")
+def analyze_code_rule_based(request: CodeRequest):
+    return analyze_complexity(request.code)

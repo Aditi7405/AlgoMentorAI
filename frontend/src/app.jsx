@@ -4,13 +4,13 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Topics from "./pages/Topics";
 import TopicDetail from "./pages/TopicDetail";
-import SortVisualizer from "./pages/SortVisualizer";
-import BSTVisualizer from "./pages/BSTVisualizer";
+
 import DoubtSolver from "./pages/doubt-solver";
 import { getStoredUser } from "./api/auth";
 import QuestionGenerator from "./pages/QuestionGenerator";
 import InterviewSimulator from "./pages/InterviewSimulator";
-
+import ComplexityAnalyzer from "./pages/ComplexityAnalyzer";
+import Visualizer from "./pages/Visualizer";
 export default function App() {
   // view: "login" | "register" | "dashboard" | "topics" | "topicDetail"
   //       | "sortVisualizer" | "bstVisualizer" | "doubtSolver"
@@ -48,15 +48,15 @@ export default function App() {
   if (view === "dashboard" && user) {
     return (
       <Dashboard
-        user={user}
-        onLogout={handleLogout}
-        onGoToTopics={() => setView("topics")}
-        onGoToSortVisualizer={() => setView("sortVisualizer")}
-        onGoToBSTVisualizer={() => setView("bstVisualizer")}
-        onGoToDoubtSolver={() => setView("doubtSolver")}
-        onGoToQuestionGenerator={() => setView("questionGenerator")}
-        onGoToInterviewSimulator={() => setView("interviewSimulator")}
-      />
+  user={user}
+  onLogout={handleLogout}
+  onGoToTopics={() => setView("topics")}
+  onGoToVisualizer={() => setView("visualizer")}
+  onGoToDoubtSolver={() => setView("doubtSolver")}
+  onGoToQuestionGenerator={() => setView("questionGenerator")}
+  onGoToInterviewSimulator={() => setView("interviewSimulator")}
+  onGoToComplexityAnalyzer={() => setView("complexityAnalyzer")}
+/>
     );
   }
 
@@ -79,12 +79,9 @@ export default function App() {
     );
   }
 
-  if (view === "sortVisualizer" && user) {
-    return <SortVisualizer onBackToDashboard={() => setView("dashboard")} />;
-  }
-  if (view === "bstVisualizer" && user) {
-    return <BSTVisualizer onBackToDashboard={() => setView("dashboard")} />;
-  }
+  if (view === "visualizer" && user) {
+  return <Visualizer onBackToDashboard={() => setView("dashboard")} />;
+}
   if (view === "doubtSolver" && user) {
     return <DoubtSolver onBackToDashboard={() => setView("dashboard")} />;
   }
@@ -92,11 +89,20 @@ export default function App() {
     return <Register onRegisterSuccess={handleRegisterSuccess} goToLogin={() => setView("login")} />;
   }
   if (view === "questionGenerator" && user) {
-  return <QuestionGenerator onBackToDashboard={() => setView("dashboard")} />;
+  return (
+    <QuestionGenerator
+      user={user}
+      onBackToDashboard={() => setView("dashboard")}
+    />
+  );
 }
 if (view === "interviewSimulator" && user) {
   return <InterviewSimulator onBackToDashboard={() => setView("dashboard")} />;
 }
+if (view === "complexityAnalyzer" && user) {
+  return <ComplexityAnalyzer onBackToDashboard={() => setView("dashboard")} />;
+}
 
   return <Login onLoginSuccess={handleLoginSuccess} goToRegister={() => setView("register")} />;
 }
+

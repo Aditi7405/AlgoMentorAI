@@ -27,3 +27,15 @@ export async function getNextQuestion(role, askedQuestions) {
 export async function evaluateAnswer(question, answer) {
   return postJson("/api/interview/evaluate", { question, answer });
 }
+export async function analyzeAnswerNLP(answerText) {
+  const res = await fetch("http://127.0.0.1:8000/ml/analyze-answer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      answer: answerText,
+      expected_keywords: []
+    })
+  });
+  if (!res.ok) throw new Error("Analysis failed");
+  return res.json();
+}

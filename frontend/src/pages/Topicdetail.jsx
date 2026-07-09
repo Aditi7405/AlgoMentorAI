@@ -10,7 +10,7 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
 
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [showResults, setShowResults] = useState(false);
-  const [saveStatus, setSaveStatus] = useState(""); // "", "saving", "saved", "error"
+  const [saveStatus, setSaveStatus] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -61,6 +61,12 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
     0
   );
 
+  function difficultyStyle(difficulty) {
+    if (difficulty === "Easy") return "bg-green-100 text-green-700";
+    if (difficulty === "Medium") return "bg-amber-100 text-amber-700";
+    return "bg-red-100 text-red-700";
+  }
+
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-slate-500">Loading...</div>;
   }
@@ -73,7 +79,7 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
     <div className="min-h-screen bg-slate-50 px-4 py-10">
       <div className="max-w-2xl mx-auto">
         <button onClick={onBackToTopics} className="text-sm text-indigo-600 hover:underline mb-4">
-          ← All Topics
+          Back to All Topics
         </button>
 
         <div className="bg-white rounded-2xl shadow-sm p-8 mb-6">
@@ -88,12 +94,38 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
           </pre>
 
           <h3 className="font-semibold text-slate-700 mb-1">Time Complexity</h3>
-          <ul className="text-sm text-slate-600 space-y-1">
+          <ul className="text-sm text-slate-600 space-y-1 mb-4">
             <li>Access: {topic.complexity.access}</li>
             <li>Search: {topic.complexity.search}</li>
             <li>Insertion: {topic.complexity.insertion}</li>
             <li>Deletion: {topic.complexity.deletion}</li>
           </ul>
+
+          {topic.practice_links && topic.practice_links.length > 0 && (
+            <div>
+              <h3 className="font-semibold text-slate-700 mb-2">Practice this topic</h3>
+              <div className="space-y-2">
+                {topic.practice_links.map(function (link, idx) {
+                  return (
+                    <a
+                      key={idx}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between border border-slate-200 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 transition"
+                    >
+                      <span className="text-slate-700">
+                        {link.title} <span className="text-slate-400">- {link.platform}</span>
+                      </span>
+                      <span className={"text-xs px-2 py-0.5 rounded-full font-medium " + difficultyStyle(link.difficulty)}>
+                        {link.difficulty}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm p-8">
@@ -103,7 +135,7 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
             <div className="bg-indigo-50 text-indigo-700 rounded-lg px-4 py-2 mb-4 font-medium">
               Your score: {score} / {quiz.length}
               {saveStatus === "saving" && <span className="ml-2 text-xs text-slate-400">(saving...)</span>}
-              {saveStatus === "saved" && <span className="ml-2 text-xs text-green-600">✓ saved to your progress</span>}
+              {saveStatus === "saved" && <span className="ml-2 text-xs text-green-600">saved to your progress</span>}
               {saveStatus === "error" && <span className="ml-2 text-xs text-red-500">(could not save)</span>}
             </div>
           )}
@@ -128,7 +160,7 @@ export default function TopicDetail({ topicId, user, onBackToTopics }) {
                     <button
                       key={option}
                       onClick={() => handleSelectAnswer(qIndex, option)}
-                      className={`w-full text-left border rounded-lg px-3 py-2 text-sm transition ${style}`}
+                      className={"w-full text-left border rounded-lg px-3 py-2 text-sm transition " + style}
                     >
                       {option}
                     </button>

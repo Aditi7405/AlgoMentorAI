@@ -20,6 +20,14 @@ TOPICS = {
             "insertion": "O(n)",
             "deletion": "O(n)",
         },
+        "practice_links": [
+            {"title": "Two Sum", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/two-sum/"},
+            {"title": "Best Time to Buy and Sell Stock", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"},
+            {"title": "Rotate Array", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/array-rotation/"},
+            {"title": "Maximum Subarray", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/maximum-subarray/"},
+            {"title": "Move Zeroes", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/move-zeroes/"},
+            {"title": "Kadane's Algorithm", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/largest-sum-contiguous-subarray/"},
+        ],
         "mcqs": [
             {
                 "question": "What is the index of the first element in an array?",
@@ -64,6 +72,14 @@ TOPICS = {
             "insertion": "O(1)",
             "deletion": "O(1)",
         },
+        "practice_links": [
+            {"title": "Reverse Linked List", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/reverse-linked-list/"},
+            {"title": "Merge Two Sorted Lists", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/merge-two-sorted-lists/"},
+            {"title": "Detect Loop in Linked List", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/detect-loop-in-a-linked-list/"},
+            {"title": "Linked List Cycle", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/linked-list-cycle/"},
+            {"title": "Remove Nth Node From End of List", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"},
+            {"title": "Add Two Numbers", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/add-two-numbers/"},
+        ],
         "mcqs": [
             {
                 "question": "What does each node in a linked list contain?",
@@ -109,6 +125,14 @@ TOPICS = {
             "insertion": "O(1)",
             "deletion": "O(1)",
         },
+        "practice_links": [
+            {"title": "Valid Parentheses", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/valid-parentheses/"},
+            {"title": "Min Stack", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/min-stack/"},
+            {"title": "Next Greater Element", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/next-greater-element/"},
+            {"title": "Evaluate Reverse Polish Notation", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"},
+            {"title": "Implement Stack using Queues", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/implement-stack-using-queues/"},
+            {"title": "Largest Rectangle in Histogram", "platform": "LeetCode", "difficulty": "Hard", "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/"},
+        ],
         "mcqs": [
             {
                 "question": "What principle does a stack follow?",
@@ -148,6 +172,14 @@ TOPICS = {
             "insertion": "O(1)",
             "deletion": "O(1)",
         },
+        "practice_links": [
+            {"title": "Implement Queue using Stacks", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/implement-queue-using-stacks/"},
+            {"title": "Design Circular Queue", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/design-circular-queue/"},
+            {"title": "Sliding Window Maximum", "platform": "LeetCode", "difficulty": "Hard", "url": "https://leetcode.com/problems/sliding-window-maximum/"},
+            {"title": "First Non-Repeating Character in a Stream", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/first-non-repeating-character-stream-characters/"},
+            {"title": "Number of Recent Calls", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/number-of-recent-calls/"},
+            {"title": "Rotten Oranges", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/rotten-oranges-bfs-implementation/"},
+        ],
         "mcqs": [
             {
                 "question": "What principle does a queue follow?",
@@ -195,6 +227,14 @@ TOPICS = {
             "insertion": "O(log n)",
             "deletion": "O(log n)",
         },
+        "practice_links": [
+            {"title": "Maximum Depth of Binary Tree", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"},
+            {"title": "Validate Binary Search Tree", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/validate-binary-search-tree/"},
+            {"title": "Binary Tree Level Order Traversal", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/"},
+            {"title": "Lowest Common Ancestor of a BST", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"},
+            {"title": "Diameter of Binary Tree", "platform": "GeeksforGeeks", "difficulty": "Easy", "url": "https://www.geeksforgeeks.org/diameter-of-a-binary-tree/"},
+            {"title": "Symmetric Tree", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/symmetric-tree/"},
+        ],
         "mcqs": [
             {
                 "question": "What is the topmost node of a tree called?",
@@ -237,6 +277,14 @@ TOPICS = {
             "insertion": "O(1)",
             "deletion": "O(V + E)",
         },
+        "practice_links": [
+            {"title": "Number of Islands", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/number-of-islands/"},
+            {"title": "Clone Graph", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/clone-graph/"},
+            {"title": "Course Schedule", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/course-schedule/"},
+            {"title": "Breadth First Search of Graph", "platform": "GeeksforGeeks", "difficulty": "Easy", "url": "https://www.geeksforgeeks.org/breadth-first-search-or-bfs-for-a-graph/"},
+            {"title": "Detect Cycle in Undirected Graph", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/detect-cycle-undirected-graph/"},
+            {"title": "Dijkstra's Shortest Path Algorithm", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/dijkstras-shortest-path-algorithm-greedy-algo-7/"},
+        ],
         "mcqs": [
             {
                 "question": "What are the nodes in a graph called?",
@@ -287,6 +335,14 @@ TOPICS = {
             "insertion": "O(1) [storing in memo]",
             "deletion": "Generally not needed",
         },
+        "practice_links": [
+            {"title": "Climbing Stairs", "platform": "LeetCode", "difficulty": "Easy", "url": "https://leetcode.com/problems/climbing-stairs/"},
+            {"title": "House Robber", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/house-robber/"},
+            {"title": "Longest Common Subsequence", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/longest-common-subsequence/"},
+            {"title": "0/1 Knapsack Problem", "platform": "GeeksforGeeks", "difficulty": "Medium", "url": "https://www.geeksforgeeks.org/0-1-knapsack-problem-dp-10/"},
+            {"title": "Coin Change", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/coin-change/"},
+            {"title": "Longest Increasing Subsequence", "platform": "LeetCode", "difficulty": "Medium", "url": "https://leetcode.com/problems/longest-increasing-subsequence/"},
+        ],
         "mcqs": [
             {
                 "question": "What is the main idea behind Dynamic Programming?",
@@ -324,7 +380,7 @@ def get_all_topics_summary():
 
 
 def get_topic_detail(topic_id: str):
-    """Returns full topic data (theory + example), without the MCQs."""
+    """Returns full topic data (theory + example + practice links), without the MCQs."""
     topic = TOPICS.get(topic_id)
     if not topic:
         return None
@@ -334,6 +390,7 @@ def get_topic_detail(topic_id: str):
         "theory": topic["theory"],
         "example": topic["example"],
         "complexity": topic["complexity"],
+        "practice_links": topic["practice_links"],
     }
 
 

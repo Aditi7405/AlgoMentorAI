@@ -15,17 +15,20 @@ RETRY_DELAY_SECONDS = 2
 NUM_QUESTIONS = 5
 
 
-def generate_questions(topic: str) -> list[dict]:
+def generate_questions(topic: str, difficulty: str = "medium") -> list[dict]:
     """
     Generates NUM_QUESTIONS MCQ questions on the given DSA topic using Gemini.
     Returns a list of dicts: {question, options, correctAnswerIndex, explanation}
     """
     prompt = (
-        "You are a DSA (Data Structures and Algorithms) exam question setter "
+         "You are a DSA (Data Structures and Algorithms) exam question setter "
         f"for college students. Generate exactly {NUM_QUESTIONS} multiple choice "
-        f"questions on the topic: \"{topic}\".\n\n"
+        f"questions on the topic: \"{topic}\", targeted at \"{difficulty}\" "
+        "difficulty level.\n\n"
         "Rules:\n"
-        "- Mix of easy, medium, and hard difficulty\n"
+        f"- ALL {NUM_QUESTIONS} questions must be at \"{difficulty}\" difficulty level\n"
+        "- Each question must include a \"difficulty\" field with value exactly "
+        f"\"{difficulty}\"\n"
         "- Each question has exactly 4 options\n"
         "- correctAnswerIndex is 0-indexed (0, 1, 2, or 3)\n"
         "- Include a short 1-2 line explanation for the correct answer\n\n"
@@ -37,7 +40,8 @@ def generate_questions(topic: str) -> list[dict]:
         '      "question": "string",\n'
         '      "options": ["string", "string", "string", "string"],\n'
         '      "correctAnswerIndex": 0,\n'
-        '      "explanation": "string"\n'
+        '      "explanation": "string",\n'
+        '      "difficulty": "easy"\n'
         "    }\n"
         "  ]\n"
         "}"

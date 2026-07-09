@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { generateQuestions } from "../api/question_generator_api";
+import { generateQuestions, saveQuizProgress } from "../api/question_generator_api";
+
 const DSA_TOPICS = [
   "Arrays",
   "Linked List",
@@ -10,13 +11,16 @@ const DSA_TOPICS = [
   "Sorting",
 ];
 
-export default function QuestionGenerator({ onBackToDashboard }) {
+export default function QuestionGenerator({ user, onBackToDashboard }) {
   const [selectedTopic, setSelectedTopic] = useState("");
   const [customTopic, setCustomTopic] = useState("");
   const [questions, setQuestions] = useState([]);
-  const [revealedIndices, setRevealedIndices] = useState({});
+  const [difficulty, setDifficulty] = useState("");
+  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const effectiveTopic = customTopic.trim() || selectedTopic;
 
@@ -28,11 +32,14 @@ export default function QuestionGenerator({ onBackToDashboard }) {
     setError("");
     setLoading(true);
     setQuestions([]);
-    setRevealedIndices({});
+    setSelectedAnswers({});
+    setSubmitted(false);
+    setDifficulty("");
 
     try {
-      const result = await generateQuestions(effectiveTopic);
-      setQuestions(result);
+      const result = await generateQuestions(effectiveTopic, user?.id);
+      setQuestions(result.questions);
+      setDifficulty(result.difficulty);
     } catch (err) {
       setError(
         "Couldn't generate questions right now (the AI model may be busy). Please try again."
@@ -43,8 +50,34 @@ export default function QuestionGenerator({ onBackToDashboard }) {
     }
   };
 
-  const toggleReveal = (index) => {
-    setRevealedIndices((prev) => ({ ...prev, [index]: !prev[index] }));
+  const handleSelectOption = (questionIndex, optionIndex) => {
+    if (submitted) return;
+    setSelectedAnswers((prev) => ({ ...prev, [questionIndex]: optionIndex }));
+  };
+
+  const score = questions.reduce((acc, q, index) => {
+    return selectedAnswers[index] === q.correctAnswerIndex ? acc + 1 : acc;
+  }, 0);
+
+  const handleSubmitQuiz = async () => {
+    setSubmitted(true);
+    if (!user?.id) return;
+
+    setSaving(true);
+    try {
+      const topicIdNormalized = effectiveTopic.toLowerCase().trim().replace(/\s+/g, "_");
+      await saveQuizProgress(user.id, topicIdNormalized, score, questions.length);
+    } catch (err) {
+      console.error("Failed to save progress:", err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const difficultyColors = {
+    easy: "bg-green-100 text-green-700",
+    medium: "bg-yellow-100 text-yellow-700",
+    hard: "bg-red-100 text-red-700",
   };
 
   return (
@@ -95,6 +128,17 @@ export default function QuestionGenerator({ onBackToDashboard }) {
         {error && <p className="text-red-600 text-sm">{error}</p>}
       </div>
 
+      {difficulty && (
+        <div className="mb-4">
+          <span
+            className={`text-sm font-medium px-3 py-1 rounded-full ${difficultyColors[difficulty] || "bg-gray-100 text-gray-700"}`}
+          >
+            Difficulty: {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}{" "}
+            {user?.id ? "(based on your past performance)" : "(default)"}
+          </span>
+        </div>
+      )}
+
       <div className="flex flex-col gap-4">
         {questions.map((q, index) => (
           <div key={index} className="border rounded-xl p-4 shadow-sm">
@@ -103,33 +147,60 @@ export default function QuestionGenerator({ onBackToDashboard }) {
             </p>
             <div className="flex flex-col gap-2">
               {q.options.map((opt, optIndex) => {
-                const isRevealed = revealedIndices[index];
+                const isSelected = selectedAnswers[index] === optIndex;
                 const isCorrect = optIndex === q.correctAnswerIndex;
+
+                let optionStyle = "";
+                if (submitted) {
+                  if (isCorrect) {
+                    optionStyle = "bg-green-100 border-green-500";
+                  } else if (isSelected && !isCorrect) {
+                    optionStyle = "bg-red-100 border-red-500";
+                  }
+                } else if (isSelected) {
+                  optionStyle = "bg-indigo-50 border-indigo-500";
+                }
+
                 return (
-                  <div
+                  <button
                     key={optIndex}
-                    className={`border rounded-lg p-2 ${
-                      isRevealed && isCorrect
-                        ? "bg-green-100 border-green-500"
-                        : ""
-                    }`}
+                    onClick={() => handleSelectOption(index, optIndex)}
+                    className={`text-left border rounded-lg p-2 ${optionStyle}`}
                   >
                     {String.fromCharCode(65 + optIndex)}. {opt}
-                  </div>
+                  </button>
                 );
               })}
             </div>
-            <button
-              onClick={() => toggleReveal(index)}
-              className="text-indigo-600 text-sm mt-3 underline"
-            >
-              {revealedIndices[index] ? "Hide answer" : "Show answer"}
-            </button>
-            {revealedIndices[index] && (
-              <p className="text-sm text-gray-600 mt-2">{q.explanation}</p>
+
+            {submitted && (
+              <p className="text-sm text-gray-600 mt-3">{q.explanation}</p>
             )}
           </div>
         ))}
+
+        {questions.length > 0 && !submitted && (
+          <button
+            onClick={handleSubmitQuiz}
+            className="bg-emerald-600 text-white rounded-lg py-2 px-4"
+          >
+            Submit Quiz
+          </button>
+        )}
+
+        {submitted && (
+          <div className="bg-indigo-50 rounded-xl p-4 text-center">
+            <p className="text-lg font-semibold">
+              Score: {score} / {questions.length}
+            </p>
+            {saving && <p className="text-sm text-gray-500">Saving progress...</p>}
+            {!user?.id && (
+              <p className="text-sm text-gray-500 mt-1">
+                (Login to save progress and get adaptive difficulty next time)
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

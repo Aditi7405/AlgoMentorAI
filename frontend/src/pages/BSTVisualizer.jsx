@@ -55,6 +55,28 @@ function computeLayout(root) {
   return { positions, edges, width };
 }
 
+// Code shown in the walkthrough panel, per operation type.
+const SEARCH_CODE = [
+  { id: "check", text: "if node is None:" },
+  { id: "check", text: "    return None" },
+  { id: "match", text: "if value == node.value:" },
+  { id: "match", text: "    return node" },
+  { id: "left", text: "elif value < node.value:" },
+  { id: "left", text: "    return search(node.left, value)" },
+  { id: "right", text: "else:" },
+  { id: "right", text: "    return search(node.right, value)" },
+];
+
+const INSERT_CODE = [
+  { id: "check", text: "if node is None:" },
+  { id: "check", text: "    return Node(value)" },
+  { id: "left", text: "if value < node.value:" },
+  { id: "left", text: "    node.left = insert(node.left, value)" },
+  { id: "right", text: "elif value > node.value:" },
+  { id: "right", text: "    node.right = insert(node.right, value)" },
+  { id: "match", text: "return node" },
+];
+
 export default function BSTVisualizer({ onBackToDashboard }) {
   const [tree, setTree] = useState(null);
   const [inputValue, setInputValue] = useState("");
@@ -62,31 +84,43 @@ export default function BSTVisualizer({ onBackToDashboard }) {
   const [resultNode, setResultNode] = useState(null); // { value, found }
   const [statusMessage, setStatusMessage] = useState("");
   const [isAnimating, setIsAnimating] = useState(false);
+  const [mode, setMode] = useState("insert"); // "insert" | "search" — drives the code panel
+  const [activeLine, setActiveLine] = useState(null); // "check" | "left" | "right" | "match" | null
+  const [comparisons, setComparisons] = useState(0);
 
   async function handleInsert() {
     const value = Number(inputValue);
     if (isAnimating || inputValue === "" || Number.isNaN(value)) return;
 
+    setMode("insert");
     setIsAnimating(true);
     setResultNode(null);
     setStatusMessage("");
+    setComparisons(0);
 
     const path = getTraversalPath(tree, value);
     setHighlightedPath([]);
+    let count = 0;
     for (const v of path) {
+      setActiveLine(v === value ? "match" : v < value ? "right" : "left");
+      count++;
+      setComparisons(count);
       setHighlightedPath((prev) => [...prev, v]);
       await sleep(500);
     }
 
     if (path.length > 0 && path[path.length - 1] === value) {
+      setActiveLine("match");
       setStatusMessage(`${value} already exists in the tree.`);
     } else {
+      setActiveLine("check");
       setTree((prevTree) => insertValue(prevTree, value));
       setStatusMessage(`${value} inserted successfully.`);
     }
 
     await sleep(400);
     setHighlightedPath([]);
+    setActiveLine(null);
     setIsAnimating(false);
     setInputValue("");
   }
@@ -95,23 +129,31 @@ export default function BSTVisualizer({ onBackToDashboard }) {
     const value = Number(inputValue);
     if (isAnimating || inputValue === "" || Number.isNaN(value) || !tree) return;
 
+    setMode("search");
     setIsAnimating(true);
     setResultNode(null);
     setStatusMessage("");
+    setComparisons(0);
 
     const path = getTraversalPath(tree, value);
     setHighlightedPath([]);
+    let count = 0;
     for (const v of path) {
+      setActiveLine(v === value ? "match" : v < value ? "left" : "right");
+      count++;
+      setComparisons(count);
       setHighlightedPath((prev) => [...prev, v]);
       await sleep(500);
     }
 
     const found = path.length > 0 && path[path.length - 1] === value;
+    setActiveLine(found ? "match" : "check");
     setResultNode({ value, found });
     setStatusMessage(found ? `${value} found in the tree!` : `${value} not found in the tree.`);
 
     await sleep(800);
     setHighlightedPath([]);
+    setActiveLine(null);
     setIsAnimating(false);
   }
 
@@ -122,6 +164,8 @@ export default function BSTVisualizer({ onBackToDashboard }) {
     setResultNode(null);
     setStatusMessage("");
     setInputValue("");
+    setComparisons(0);
+    setActiveLine(null);
   }
 
   const { positions, edges, width } = computeLayout(tree);
@@ -129,6 +173,8 @@ export default function BSTVisualizer({ onBackToDashboard }) {
   const height = positionValues.length
     ? Math.max(...positionValues.map((p) => p.y)) + 80
     : 120;
+
+  const activeCode = mode === "insert" ? INSERT_CODE : SEARCH_CODE;
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-10">
@@ -140,7 +186,25 @@ export default function BSTVisualizer({ onBackToDashboard }) {
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm p-8">
+        {/* Explanation panel */}
+        <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
+          <h2 className="font-bold text-slate-800 mb-2">What is a Binary Search Tree?</h2>
+          <p className="text-sm text-slate-600 mb-3">
+            A Binary Search Tree keeps every node's left subtree smaller and right subtree
+            larger than the node itself. This ordering lets both insertion and search skip
+            half the remaining tree at every step, instead of checking every element.
+          </p>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <span className="bg-slate-100 rounded-lg px-3 py-1">
+              <strong>Search/Insert:</strong> O(log n) avg, O(n) worst
+            </span>
+            <span className="bg-slate-100 rounded-lg px-3 py-1">
+              <strong>Space:</strong> O(n)
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm p-8 mb-6">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <input
               type="number"
@@ -174,6 +238,13 @@ export default function BSTVisualizer({ onBackToDashboard }) {
           </div>
 
           {statusMessage && <p className="text-sm text-slate-600 mb-4">{statusMessage}</p>}
+
+          {/* Live stats */}
+          <div className="mb-4">
+            <span className="bg-slate-50 rounded-lg px-3 py-1.5 text-xs text-slate-600">
+              <strong className="text-indigo-600">{comparisons}</strong> comparisons made
+            </span>
+          </div>
 
           <div className="overflow-x-auto border border-slate-200 rounded-lg bg-slate-50">
             <svg width={Math.max(width, 300)} height={height}>
@@ -240,6 +311,70 @@ export default function BSTVisualizer({ onBackToDashboard }) {
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Not Found
             </span>
+          </div>
+        </div>
+
+        {/* Code panel — VS Code style */}
+        <div className="bg-[#1e1e2e] rounded-2xl shadow-sm overflow-hidden">
+          <div className="flex items-center gap-2 px-4 py-3 bg-[#181825] border-b border-slate-700">
+            <span className="w-3 h-3 rounded-full bg-red-500"></span>
+            <span className="w-3 h-3 rounded-full bg-yellow-500"></span>
+            <span className="w-3 h-3 rounded-full bg-green-500"></span>
+            <span className="text-slate-400 text-xs ml-2">
+              {mode === "insert" ? "bst_insert.py" : "bst_search.py"}
+            </span>
+          </div>
+
+          <div className="p-5">
+            <div className="font-mono text-sm overflow-x-auto">
+              {activeCode.map((line, idx) => {
+                const isActive = activeLine === line.id;
+                return (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-3 px-2 py-1.5 rounded-md transition-colors ${
+                      isActive ? "bg-indigo-500/25" : ""
+                    }`}
+                  >
+                    <span className="text-slate-500 text-xs w-4 text-right select-none">
+                      {idx + 1}
+                    </span>
+                    <span className="text-amber-400 w-3 text-xs">
+                      {isActive ? "▶" : ""}
+                    </span>
+                    <span
+                      className={`whitespace-pre ${
+                        isActive ? "text-amber-300 font-semibold" : "text-slate-300"
+                      }`}
+                    >
+                      {line.text}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 text-xs text-slate-300 border-t border-slate-700 pt-4 min-h-[32px]">
+              {activeLine === "check" && (
+                <p>Reached an empty spot — this is where insertion happens, or where search stops (not found).</p>
+              )}
+              {activeLine === "match" && (
+                <p>Values are equal — the target node has been found (or already exists).</p>
+              )}
+              {activeLine === "left" && (
+                <p>Target value is smaller — moving to the left subtree.</p>
+              )}
+              {activeLine === "right" && (
+                <p>Target value is larger — moving to the right subtree.</p>
+              )}
+              {!activeLine && <p className="text-slate-500">Click Insert or Search to see the code walkthrough.</p>}
+            </div>
+
+            <div className="mt-6 pt-4 text-xs text-slate-500 border-t border-slate-800">
+              💡 <strong>Tip:</strong> A balanced BST keeps operations at O(log n), but an
+              unbalanced one (e.g. inserting sorted values in order) can degrade to O(n) —
+              this is why self-balancing trees like AVL or Red-Black trees exist.
+            </div>
           </div>
         </div>
       </div>
